@@ -1,26 +1,31 @@
-#include "kinematics.cpp"
+#include "kinematics.hpp"
+#include "scheduler.hpp"
 #include <chrono>
 #include <iostream>
+#include <thread>
+
+void heartbeat() {
+    std::cout << "Beat!\n";
+};
+
+void heartbeatb() {
+    std::cout << "Bam!\n";
+};
+
+void heartbeatc() {
+    std::cout << "Boom!\n";
+};
+
 
 int main() {
-    Kinematics kin;
-    Kinematics::Vec3 target = {{40.0, 120.0, 95.0}};
+    Scheduler schedule;
+    
+    schedule.addTask("Heartbeat", 3, std::chrono::milliseconds(1000), heartbeat);
+    schedule.addTask("Heartbeat", 2, std::chrono::milliseconds(1000), heartbeatb);
+    schedule.addTask("Heartbeat", 1, std::chrono::milliseconds(1000), heartbeatc);
 
-    auto t0 = std::chrono::steady_clock::now();
-    IKResult res = kin.solveIK(target);
-    auto t1 = std::chrono::steady_clock::now();
-
-    auto us = std::chrono::duration_cast<std::chrono::microseconds>(t1 - t0).count();
-
-    std::cout << "Status: " << res.status
-              << " | Iters: " << res.iterations
-              << " | Error: " << res.res_err << " mm"
-              << " | Time: " << us << " us\n";
-
-    std::cout << "Angles (deg): ["
-              << res.q_deg[0] << ", "
-              << res.q_deg[1] << ", "
-              << res.q_deg[2] << ", "
-              << res.q_deg[3] << "]\n";
-    return 0;
+    while (true) {
+        schedule.run();
+        std::this_thread::sleep_for(std::chrono::milliseconds(1));
+    }
 }
