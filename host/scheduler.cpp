@@ -1,4 +1,5 @@
 #include "scheduler.hpp"
+#include <stdexcept>
 
 void Scheduler::addTask(std::string name, int prio, std::chrono::milliseconds per, std::function<void()> call) {
     if (prio < 1) {
@@ -48,4 +49,5 @@ std::chrono::microseconds Scheduler::run() {
         tempTask.next_run = end + tempTask.per;
         return executionTime;
     }
+    return std::chrono::microseconds(0);
 };

@@ -9,6 +9,8 @@ class RobotComm {
         std::unique_ptr<Impl> imple;
 
     public:
+        RobotComm();
+        ~RobotComm();
         bool connect(const std::string& port, unsigned int baudRate);
         void disconnect();
         bool isConnected() const;
