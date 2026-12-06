@@ -6,7 +6,7 @@ struct RobotComm::Impl {
     std::string receiveBuffer;
 };
 
-RobotComm::RobotComm() : impl(std::make_unique<IMPL>()) {
+RobotComm::RobotComm() : impl(std::make_unique<Impl>()) {
 
 };
 
@@ -94,8 +94,7 @@ bool RobotComm::sendCommand(const std::string& command) {
         nullptr
     );
 
-    return (success && bytesWritten == bytesToWrite) 
-    
+    return (success && bytesWritten == bytesToWrite);
 };
 
 bool RobotComm::receiveMessage(std::string& response) {

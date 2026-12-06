@@ -6,7 +6,7 @@
 class RobotComm {
     private:
         struct Impl;
-        std::unique_ptr<Impl> imple;
+        std::unique_ptr<Impl> impl;
 
     public:
         RobotComm();
