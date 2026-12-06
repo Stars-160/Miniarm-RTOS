@@ -2,6 +2,7 @@
 #include <fstream>
 #include <stdexcept>
 #include <algorithm>
+#include <cmath>
 
 Calibration Calibration::load(const std::string& filepath) {
     std::ifstream file(filepath);
@@ -42,6 +43,14 @@ Calibration Calibration::load(const std::string& filepath) {
         }
         std::sort(calibration.points[i].begin(), calibration.points[i].end());
     }
+
+    calibration.clawOpen = jsonData["claw"]["open"].get<int>();
+    calibration.clawClosed = jsonData["claw"]["closed"].get<int>();
+
+    calibration.clawLimits = {
+        jsonData["claw"]["min"].get<double>(),
+        jsonData["claw"]["max"].get<double>()
+    };
 
     return calibration;
 };

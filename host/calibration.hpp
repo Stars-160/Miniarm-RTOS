@@ -20,6 +20,9 @@ class Calibration {
     ) const;
     std::array<std::vector<std::pair<double, double>>, 4> points;
     std::array<std::pair<double, double>, 4> servoLimits;
+    int clawOpen;
+    int clawClosed;
+    std::pair<double, double> clawLimits;
 
     public:
     static Calibration load(const std::string& filepath);
