@@ -27,4 +27,7 @@ class Calibration {
     public:
     static Calibration load(const std::string& filepath);
     int angleToServo(const std::string& joint, double angle) const;
+    std::array<int, 4> jointsToServos(
+        const std::array<double, 4>& jointAngles
+    ) const;
 };

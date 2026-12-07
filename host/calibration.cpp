@@ -97,7 +97,7 @@ int Calibration::angleToServo(const std::string& joint, double angle) const{
     }
 
     if (place == -1) {
-        throw std::invalid_argument("Unkown joint: " + joint);
+        throw std::invalid_argument("Unknown joint: " + joint);
     }
 
     double servoAngle = interpolate(points[place], angle);
@@ -108,3 +108,14 @@ int Calibration::angleToServo(const std::string& joint, double angle) const{
         throw std::runtime_error("Servo angle outside of permitted limits");
     }
 };
+
+std::array<int, 4> Calibration::jointsToServos(
+    const std::array<double, 4>& jointAngles
+) const {
+    return {
+        angleToServo("base", jointAngles[0]),
+        angleToServo("arm", jointAngles[1]),
+        angleToServo("forearm", jointAngles[2]),
+        angleToServo("wrist", jointAngles[3])
+    };
+}
