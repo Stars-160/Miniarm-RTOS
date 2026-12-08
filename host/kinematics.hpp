@@ -25,9 +25,9 @@ struct IKResult {
 class Kinematics {
 public:
     static constexpr int NUM_JOINTS = 4;
-    static constexpr int NUM_ITER = 500;
+    static constexpr int NUM_ITER = 2000;
     static constexpr double TOL_MM = 0.1;
-    static constexpr double LAMBDA = 10.0;
+    static constexpr double LAMBDA = 1.0;
     static constexpr double MAX_STEP = 5.73;
 
     using Vec3 = std::array<double, 3>;

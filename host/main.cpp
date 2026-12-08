@@ -7,6 +7,7 @@
 #include "kinematics.hpp"
 #include "calibration.hpp"
 
+#include <iomanip>
 #include <atomic>
 #include <chrono>
 #include <csignal>
@@ -20,13 +21,62 @@ namespace {
     void handleSignal(int) {
         keepRunning = 0;
     }
+
+    constexpr Kinematics::Vec3 PICKUP_TARGET = {{0.0, 100.0, 30.0}};
+    constexpr Kinematics::Vec3 DROPOFF_TARGET = {{100.0, 100.0, 30.0}};
+
+    bool checkTarget(
+        const char* name,
+        const Kinematics::Vec3& target,
+        const Kinematics::JointVec& seed,
+        const Kinematics& kinematics,
+        const Calibration& calibration
+    ) {
+        auto start = std::chrono::steady_clock::now();
+
+        IKResult result = kinematics.solveIK(target, seed);
+
+        auto end = std::chrono::steady_clock::now();
+
+        double elapsed_ms =
+        std::chrono::duration<double, std::milli>(end - start).count();
+
+        std::cout << "\n[" << name << "]\n";
+
+        if (!result.success) {
+            std::cout << "IK failed: " << result.status
+                      << ", residual: " << result.res_err << " mm\n";
+            return false;
+        }
+
+        auto servos = calibration.jointsToServos(result.q_deg);
+
+        std::cout << "IK successful\n";
+        std::cout << "Iterations: " << result.iterations << '\n';
+        std::cout << "Execution time: "
+          << std::fixed << std::setprecision(3)
+          << elapsed_ms << " ms\n";
+        std::cout << "Residual: " << result.res_err << " mm\n";
+
+        std::cout << "Joint angles: ";
+        for (double angle : result.q_deg) {
+            std::cout << angle << ' ';
+        }
+
+        std::cout << "\nServo commands: ";
+        for (int servo : servos) {
+            std::cout << servo << ' ';
+        }
+
+        std::cout << '\n';
+        return true;
+    }
 }
 
 int main(int argc, char* argv[]) {
-    // Require the Arduino's serial port as an argument.
     if (argc < 2) {
         std::cerr << "Usage: MiniarmRTOS <COM port>\n";
-        std::cerr << "Example: MiniarmRTOS COM3\n";
+        std::cerr << "       MiniarmRTOS --check-targets\n";
         return 1;
     }
 
@@ -38,13 +88,12 @@ int main(int argc, char* argv[]) {
 
     std::cout << "Miniarm RTOS starting...\n";
 
-    // Communication and message handling.
     RobotComm comm;
     ArmState armState;
-
     Kinematics kinematics;
 
     Calibration calibration;
+
     try {
         calibration = Calibration::load("host/calibration.json");
         std::cout << "Calibration loaded.\n";
@@ -54,9 +103,31 @@ int main(int argc, char* argv[]) {
         return 1;
     }
 
-    if (!comm.connect(port, BAUD_RATE)) {
-        std::cerr << "Failed to connect to " << port << '\n';
-        return 1;
+    // Offline IK and calibration test. Does not connect to or move the arm.
+    if (std::string(argv[1]) == "--check-targets") {
+        if (!checkTarget(
+            "Pickup",
+            PICKUP_TARGET,
+            kinematics.defaultSeed(),
+            kinematics,
+            calibration
+        )) {
+            return 1;
+        }
+
+        IKResult pickup = kinematics.solveIK(PICKUP_TARGET);
+
+        if (!checkTarget(
+            "Drop-off",
+            DROPOFF_TARGET,
+            pickup.q_deg,
+            kinematics,
+            calibration
+        )) {
+            return 1;
+        }
+
+        return 0;
     }
 
     if (!comm.connect(port, BAUD_RATE)) {
