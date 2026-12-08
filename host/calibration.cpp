@@ -118,4 +118,16 @@ std::array<int, 4> Calibration::jointsToServos(
         angleToServo("forearm", jointAngles[2]),
         angleToServo("wrist", jointAngles[3])
     };
-}
+};
+
+int Calibration::clawToServo(bool open) const {
+    int target = open ? clawOpen : clawClosed;
+
+    if (target < clawLimits.first || target > clawLimits.second) {
+        throw std::runtime_error(
+            "Claw target outside permitted limits"
+        );
+    }
+
+    return target;
+};

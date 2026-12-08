@@ -30,4 +30,5 @@ class Calibration {
     std::array<int, 4> jointsToServos(
         const std::array<double, 4>& jointAngles
     ) const;
+    int clawToServo(bool open) const;
 };

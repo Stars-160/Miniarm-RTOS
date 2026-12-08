@@ -127,5 +127,12 @@ state.setTarget(
     std::cout << "\nResults: " << passed << " passed, "
               << failed << " failed.\n";
 
+    check("Claw open calibration",
+        calibration.clawToServo(true) == 40);
+
+    check("Claw closed calibration",
+        calibration.clawToServo(false) == 82);
+
     return failed == 0 ? 0 : 1;
 }
+ 

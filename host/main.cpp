@@ -4,6 +4,8 @@
 #include "scheduler.hpp"
 #include "serial_worker.hpp"
 #include "arm_state.hpp"
+#include "kinematics.hpp"
+#include "calibration.hpp"
 
 #include <atomic>
 #include <chrono>
@@ -39,6 +41,23 @@ int main(int argc, char* argv[]) {
     // Communication and message handling.
     RobotComm comm;
     ArmState armState;
+
+    Kinematics kinematics;
+
+    Calibration calibration;
+    try {
+        calibration = Calibration::load("host/calibration.json");
+        std::cout << "Calibration loaded.\n";
+    }
+    catch (const std::exception& e) {
+        std::cerr << "Failed to load calibration: " << e.what() << '\n';
+        return 1;
+    }
+
+    if (!comm.connect(port, BAUD_RATE)) {
+        std::cerr << "Failed to connect to " << port << '\n';
+        return 1;
+    }
 
     if (!comm.connect(port, BAUD_RATE)) {
         std::cerr << "Failed to connect to " << port << '\n';
